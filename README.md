@@ -5,6 +5,12 @@ autoduck is a recreational alternative to AutoDarkMode on windows.
 - Smaller
 - Simpler
 
+## Feature
+
+- [ ] Change DarkMode
+- [ ] System Tray
+- [ ] Scoop Manifest
+
 ## Compile
 
 ```bash
