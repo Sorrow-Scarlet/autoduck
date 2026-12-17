@@ -1,10 +1,14 @@
 package gui
 
 import (
+	"autoduck/internal/platform"
+	"log/slog"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
 var IsGuiAlive = false
+var font rl.Font = rl.GetFontDefault()
 
 func Init() {
 	// TODO: resize effect is not ideal, comment for future optimization (probably never)
@@ -13,6 +17,13 @@ func Init() {
 	rl.SetWindowMinSize(680, 450)
 	rl.SetTargetFPS(60)
 
+	fontPath, err := platform.FindSystemFont("arial.ttf")
+	if err != nil {
+		slog.Error("loading arial font", "err", err)
+		return
+	}
+	font = rl.LoadFontEx(fontPath, 32, nil)
+	rl.SetTextureFilter(font.Texture, rl.FilterBilinear)
 }
 
 func Draw() {
@@ -20,7 +31,7 @@ func Draw() {
 	for !rl.WindowShouldClose() {
 		rl.BeginDrawing()
 
-		rl.ClearBackground(rl.RayWhite)
+		rl.ClearBackground(getCurrentTheme().Background)
 		DrawRoot()
 		rl.EndDrawing()
 	}
@@ -28,5 +39,5 @@ func Draw() {
 
 func Dispose() {
 	rl.CloseWindow()
-
+	rl.UnloadFont(font)
 }
