@@ -13,11 +13,11 @@ const (
 	pageSettings
 )
 
-var pageNames = [...]string{"Time", "Settings"}
+var pageNames = [...]string{"Timer", "Settings"}
+var activePage = pageTimer
 
 func DrawRoot() {
 	root := components.Box{X: 0, Y: 0, Width: float32(rl.GetScreenWidth()), Height: float32(rl.GetScreenHeight())}
-	activePage := pageTimer
 	sidebar := root.Left(190, 0)
 	drawSidebar(sidebar, &activePage)
 	content := root.Pad(20)
@@ -37,19 +37,32 @@ func drawSidebar(area components.Box, activePage *PageID) {
 		rl.NewVector2(area.X+area.Width, area.Y),
 		rl.NewVector2(area.X+area.Width, area.Y+area.Height),
 		1,
-		rl.NewColor(205, 210, 218, 255),
+		getCurrentTheme().Box,
 	)
 	inner := area.Pad(4)
 
 	for idx, name := range pageNames {
-		btnBox := components.Box{X: inner.X, Y: inner.Y + float32(idx*50), Width: inner.Width, Height: 28}
-		drawBtn(btnBox, name)
+		page := PageID(idx)
+		isActive := *activePage == page
+		btnBox := components.Box{X: inner.X, Y: inner.Y + float32(idx*50), Width: inner.Width, Height: 48}
+		drawBtn(btnBox, name, isActive)
+
+		if components.IsClicked(btnBox.Rectangle) {
+			*activePage = page
+		}
 	}
 
 }
 
-func drawBtn(area components.Box, name string) {
-	rl.DrawRectangleRec(area.Rectangle, getCurrentTheme().Button)
+func drawBtn(area components.Box, name string, active bool) {
+	theme := getCurrentTheme()
+	bg := theme.Button
+	textC := theme.Foreground
+	if active {
+		bg = theme.Accent
+		textC = theme.AccentForeground
+	}
+	rl.DrawRectangleRec(area.Rectangle, bg)
 	paded := area.Pad(4)
 	const fontSize = 18
 	const spacing = 0
@@ -58,5 +71,5 @@ func drawBtn(area components.Box, name string) {
 		paded.X+(paded.Width-textSize.X)/2,
 		paded.Y+(paded.Height-textSize.Y)/2,
 	)
-	rl.DrawTextEx(font, name, pos, fontSize, spacing, getCurrentTheme().Foreground)
+	rl.DrawTextEx(font, name, pos, fontSize, spacing, textC)
 }
