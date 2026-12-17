@@ -21,12 +21,11 @@ func DrawRoot() {
 	sidebar := root.Left(190, 0)
 	drawSidebar(sidebar, &activePage)
 	content := root.Pad(20)
-	_ = content
 	switch activePage {
 	case pageTimer:
-
+		DrawPageTimeContent(content)
 	case pageSettings:
-
+		DrawPageSettingContent(content)
 	}
 
 }

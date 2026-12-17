@@ -12,7 +12,7 @@ var isDarkMode = false
 func init() {
 	r, g, b, err := platform.GetAccentColor()
 	if err != nil {
-		slog.Error("get accent color", "err", err)
+		slog.Error("gui: getting accent color", "err", err)
 		return
 	}
 	DarkTheme.Accent = translateColor(r, g, b)
