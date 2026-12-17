@@ -43,12 +43,3 @@ func (b *Box) Right(w, gap float32) Box {
 	b.Width -= w + gap
 	return out
 }
-
-func (b Box) Cols(n int, gap float32) []Box {
-	w := (b.Width - gap*float32(n-1)) / float32(n)
-	cols := make([]Box, n)
-	for i := range n {
-		cols[i] = Box{rl.NewRectangle(b.X+float32(i)*(w+gap), b.Y, w, b.Height)}
-	}
-	return cols
-}

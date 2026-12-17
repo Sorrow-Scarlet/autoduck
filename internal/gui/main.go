@@ -13,6 +13,7 @@ var font rl.Font = rl.GetFontDefault()
 func Init() {
 	// TODO: resize effect is not ideal, comment for future optimization (probably never)
 	// rl.SetConfigFlags(rl.FlagWindowResizable)
+	rl.SetConfigFlags(rl.FlagMsaa4xHint)
 	rl.InitWindow(720, 480, "Autoduck")
 	rl.SetWindowMinSize(680, 450)
 	rl.SetTargetFPS(60)
@@ -32,6 +33,7 @@ func Draw() {
 		rl.BeginDrawing()
 
 		rl.ClearBackground(getCurrentTheme().Background)
+		MonitorDarkModeState()
 		DrawRoot()
 		rl.EndDrawing()
 	}

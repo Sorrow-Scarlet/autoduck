@@ -17,8 +17,10 @@ var pageNames = [...]string{"Timer", "Settings"}
 var activePage = pageTimer
 
 func DrawRoot() {
-	root := components.Box{X: 0, Y: 0, Width: float32(rl.GetScreenWidth()), Height: float32(rl.GetScreenHeight())}
-	sidebar := root.Left(190, 0)
+	width := rl.GetScreenWidth()
+	height := rl.GetScreenHeight()
+	root := components.Box{X: 0, Y: 0, Width: float32(width), Height: float32(height)}
+	sidebar := root.Left(float32(width)/4, 0)
 	drawSidebar(sidebar, &activePage)
 	content := root.Pad(20)
 	switch activePage {
@@ -31,7 +33,7 @@ func DrawRoot() {
 }
 
 func drawSidebar(area components.Box, activePage *PageID) {
-	rl.DrawRectangleRec(area.Rectangle, getCurrentTheme().Box)
+	rl.DrawRectangleRec(area.Rectangle, getCurrentTheme().Background)
 	rl.DrawLineEx(
 		rl.NewVector2(area.X+area.Width, area.Y),
 		rl.NewVector2(area.X+area.Width, area.Y+area.Height),

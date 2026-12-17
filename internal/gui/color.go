@@ -9,6 +9,16 @@ import (
 
 var isDarkMode = false
 
+// will modify isDarkMode, pure effect
+func MonitorDarkModeState() {
+	result, err := platform.GetThemeState()
+	if err != nil {
+		slog.Error("gui: getting theme state", "err", err)
+		return
+	}
+	isDarkMode = result
+}
+
 func init() {
 	r, g, b, err := platform.GetAccentColor()
 	if err != nil {
