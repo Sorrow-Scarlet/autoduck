@@ -43,13 +43,12 @@ func drawSidebar(area components.Box, activePage *PageID) {
 
 	for idx, name := range pageNames {
 		page := PageID(idx)
-		isActive := *activePage == page
 		btnBox := components.Box{X: inner.X, Y: inner.Y + float32(idx*50), Width: inner.Width, Height: 48}
-		drawBtn(btnBox, name, isActive)
-
 		if components.IsClicked(btnBox.Rectangle) {
 			*activePage = page
 		}
+		isActive := *activePage == page
+		drawBtn(btnBox, name, isActive)
 	}
 
 }
