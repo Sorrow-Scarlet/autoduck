@@ -22,14 +22,12 @@ func SetAutoMode(mode AutoMode) {
 
 }
 
-func GetHour() int {
-	return 10
-}
+func GetSunriseHour() int    { return 0 }
+func SetSunriseHour(h int)   {}
+func GetSunriseMinute() int  { return 0 }
+func SetSunriseMinute(m int) {}
 
-func SetHour(hour int) error { return nil }
-
-func GetMinute() int {
-	return 10
-}
-
-func SetMinute(minute int) error { return nil }
+func GetSunsetHour() int    { return 0 }
+func SetSunsetHour(h int)   {}
+func GetSunsetMinute() int  { return 0 }
+func SetSunsetMinute(m int) {}
