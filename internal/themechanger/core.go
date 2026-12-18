@@ -9,8 +9,27 @@ const (
 )
 
 var (
-	mode         = BasedOnTime
-	defaultDark  = "18:00"
-	defaultLight = "06:00"
-	autoStart    = true
+	mode      = BasedOnTime
+	autoStart = true
 )
+
+func GetAutoMode() AutoMode {
+
+	return mode
+}
+
+func SetAutoMode(mode AutoMode) {
+
+}
+
+func GetHour() int {
+	return 10
+}
+
+func SetHour(hour int) error { return nil }
+
+func GetMinute() int {
+	return 10
+}
+
+func SetMinute(minute int) error { return nil }
