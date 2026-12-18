@@ -96,7 +96,7 @@ func drawTimer(container components.Box, theme *Theme) {
 			themechanger.SetMinute(m)
 		}
 		hint := fmt.Sprintf("Valid (%02d:%02d), saved!", h, m)
-		rl.DrawTextEx(font, hint, rl.NewVector2(row.X, row.Y), 16, 0, theme.Accent)
+		rl.DrawTextEx(font, hint, rl.NewVector2(row.X, row.Y), 16, 0, theme.Foreground)
 	}
 }
 
