@@ -11,3 +11,7 @@ func GetThemeState() (isDarkMode bool, err error) {
 func FindSystemFont(name string) (fontPath string, err error) {
 	return findSystemFont(name)
 }
+
+func SetThemeState(wantDark bool) error {
+	return setThemeState(wantDark)
+}
