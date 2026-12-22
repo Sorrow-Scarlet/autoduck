@@ -131,7 +131,7 @@ func SaveConfig(configFilePath string, cfg Config) error {
 		return err
 	}
 
-	tmpFile, err := os.CreateTemp(dir, "config-*/tmp")
+	tmpFile, err := os.CreateTemp(dir, "config-tmp-*")
 	if err != nil {
 		return err
 	}
@@ -165,4 +165,12 @@ func SaveConfig(configFilePath string, cfg Config) error {
 	}
 	cleanup = false
 	return nil
+}
+
+func Save(path string, cfg Config) {
+	err := SaveConfig(path, cfg)
+	if err != nil {
+		slog.Error("saving config file", "err", err)
+		return
+	}
 }
