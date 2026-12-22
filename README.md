@@ -25,6 +25,14 @@ autoduck is a recreational alternative to AutoDarkMode on windows.
 
 ## Compile
 
+Dev:
+
 ```bash
-go build -ldflags="-s -w -H=windowsgui" -o ./bin/audoduck.exe build.go
+go build -o ./bin/autoduck.exe build.go
+```
+
+Publish:
+
+```bash
+go build -ldflags="-s -w -H=windowsgui" -o ./bin/autoduck.exe build.go
 ```
