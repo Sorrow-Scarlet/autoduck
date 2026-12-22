@@ -1,0 +1,168 @@
+package persistence
+
+import (
+	"autoduck/internal/persistence/config"
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log/slog"
+	"os"
+	"path/filepath"
+)
+
+type Config struct {
+	Version  int              `json:"version"`
+	Sunrise  config.TimeOfDay `json:"sunrise"`
+	Sunset   config.TimeOfDay `json:"sunset"`
+	AutoMode config.AutoMode  `json:"autoMode"`
+	Boot     bool             `json:"boot"`
+}
+
+func Init(name string) Config {
+	path, err := DefaultConfigPath(name)
+	if err != nil {
+		slog.Error("searching default config path", "err", err)
+		os.Exit(114)
+	}
+	cfg, err := LoadConfig(path)
+	if err != nil {
+		slog.Error("loading config", "err", err)
+		os.Exit(114)
+	}
+	return cfg
+}
+
+func DefaultConfigPath(appName string) (string, error) {
+	baseDir, err := os.UserConfigDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(baseDir, appName, "config.json"), nil
+}
+func DefaultConfig() Config {
+	return Config{
+		Version: 1,
+		Sunrise: config.TimeOfDay{
+			Hour:   6,
+			Minute: 0,
+		},
+		Sunset: config.TimeOfDay{
+			Hour:   18,
+			Minute: 0,
+		},
+		AutoMode: config.BasedOnTime,
+		Boot:     true,
+	}
+}
+
+func ValidateConfig(cfg Config) error {
+	if cfg.Version < 1 {
+		return fmt.Errorf("invalid config version: %d", cfg.Version)
+	}
+	if cfg.Sunrise.Hour < 0 || cfg.Sunrise.Hour > 23 {
+		return fmt.Errorf("invalid sunrise hour: %d", cfg.Sunrise.Hour)
+	}
+	if cfg.Sunrise.Minute < 0 || cfg.Sunrise.Minute > 59 {
+		return fmt.Errorf("invalid sunrise minute: %d", cfg.Sunrise.Minute)
+	}
+	if cfg.Sunset.Hour < 0 || cfg.Sunset.Hour > 23 {
+		return fmt.Errorf("invalid sunset hour: %d", cfg.Sunset.Hour)
+	}
+	if cfg.Sunset.Minute < 0 || cfg.Sunset.Minute > 59 {
+		return fmt.Errorf("invalid sunset minute: %d", cfg.Sunset.Minute)
+	}
+	switch cfg.Boot {
+	case true, false:
+	default:
+		return fmt.Errorf("invalid boot mode: %v", cfg.Boot)
+	}
+	switch cfg.AutoMode {
+	case config.BasedOnTime, config.BasedOnPosition, config.BasedOnSystem:
+	default:
+		return fmt.Errorf("invalid auto mode: %d", cfg.AutoMode)
+	}
+	return nil
+}
+
+func LoadConfig(path string) (Config, error) {
+	cfg := DefaultConfig()
+
+	data, err := os.ReadFile(path)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return cfg, nil
+		}
+		return Config{}, err
+	}
+
+	if len(bytes.TrimSpace(data)) == 0 {
+		return Config{}, errors.New("config file is empty")
+	}
+
+	err = json.Unmarshal(data, &cfg)
+	if err != nil {
+		return Config{}, err
+	}
+
+	err = ValidateConfig(cfg)
+	if err != nil {
+		return Config{}, err
+	}
+
+	return cfg, nil
+}
+
+func SaveConfig(configFilePath string, cfg Config) error {
+	err := ValidateConfig(cfg)
+	if err != nil {
+		return err
+	}
+
+	data, err := json.MarshalIndent(cfg, "", "  ")
+	if err != nil {
+		return err
+	}
+	data = append(data, '\n')
+
+	dir := filepath.Dir(configFilePath)
+	err = os.MkdirAll(dir, 0755)
+	if err != nil {
+		return err
+	}
+
+	tmpFile, err := os.CreateTemp(dir, "config-*/tmp")
+	if err != nil {
+		return err
+	}
+	tmpPath := tmpFile.Name()
+
+	cleanup := true
+
+	defer func() {
+		if cleanup {
+			_ = os.Remove(tmpPath)
+		}
+	}()
+	_, err = tmpFile.Write(data)
+	if err != nil {
+		_ = tmpFile.Close()
+		return err
+	}
+	err = tmpFile.Sync()
+	if err != nil {
+		_ = tmpFile.Close()
+		return err
+	}
+	err = tmpFile.Close()
+	if err != nil {
+		return err
+	}
+	// os.Rename: If newpath already exists and is not a directory, Rename replaces it.
+	err = os.Rename(tmpPath, configFilePath)
+	if err != nil {
+		return err
+	}
+	cleanup = false
+	return nil
+}
