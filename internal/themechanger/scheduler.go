@@ -9,8 +9,8 @@ import (
 )
 
 type TimeOfDay struct {
-	Hour   int
-	Minute int
+	Hour   int `json:"hour"`
+	Minute int `json:"minute"`
 }
 
 func (t TimeOfDay) toMinutes() int {
