@@ -1,6 +1,7 @@
 package themechanger
 
 import (
+	"autoduck/internal/persistence/config"
 	"autoduck/internal/platform"
 	"context"
 	"log/slog"
@@ -8,10 +9,7 @@ import (
 	"time"
 )
 
-type TimeOfDay struct {
-	Hour   int `json:"hour"`
-	Minute int `json:"minute"`
-}
+type TimeOfDay config.TimeOfDay
 
 func (t TimeOfDay) toMinutes() int {
 	return t.Hour*60 + t.Minute

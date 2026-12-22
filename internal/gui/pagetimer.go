@@ -2,6 +2,7 @@ package gui
 
 import (
 	"autoduck/internal/gui/components"
+	"autoduck/internal/persistence/config"
 	"autoduck/internal/themechanger"
 	"fmt"
 	"strconv"
@@ -12,12 +13,12 @@ import (
 )
 
 var options = []struct {
-	mode  themechanger.AutoMode
+	mode  config.AutoMode
 	label string
 }{
-	{themechanger.BasedOnTime, "Target Time"},
-	{themechanger.BasedOnSystem, "Follow System"},
-	{themechanger.BasedOnPosition, "By Location"},
+	{config.BasedOnTime, "Target Time"},
+	{config.BasedOnSystem, "Follow System"},
+	{config.BasedOnPosition, "By Location"},
 }
 var currentMode = themechanger.GetAutoMode()
 
