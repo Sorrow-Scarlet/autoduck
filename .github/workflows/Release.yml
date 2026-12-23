@@ -60,7 +60,7 @@ jobs:
           CGO_ENABLED: "0"
           GOOS: windows
           GOARCH: amd64
-        run: go build -ldflags="-s -w -H=windowsgui" -o ./bin/audoduck.exe build.go
+        run: go build -ldflags="-s -w -H=windowsgui" -o ./bin/autoduck.exe build.go
 
       - name: Generate Release Notes from Conventional Commits
         id: cliff
@@ -78,5 +78,5 @@ jobs:
           name: ${{ steps.meta.outputs.tag }}
           target_commitish: ${{ github.sha }}
           body_path: ${{ steps.cliff.outputs.changelog }}
-          files: ./bin/audoduck.exe
+          files: ./bin/autoduck.exe
           fail_on_unmatched_files: true
