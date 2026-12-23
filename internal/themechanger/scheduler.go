@@ -9,9 +9,9 @@ import (
 	"time"
 )
 
-type TimeOfDay config.TimeOfDay
+type TimeOfDay = config.TimeOfDay
 
-func (t TimeOfDay) toMinutes() int {
+func toMinutes(t TimeOfDay) int {
 	return t.Hour*60 + t.Minute
 }
 
@@ -24,6 +24,15 @@ type Scheduler struct {
 	lastDarkMode bool
 
 	triggerCh chan struct{}
+}
+
+func NewScheduler(dark, light TimeOfDay, enabled bool) *Scheduler {
+	return &Scheduler{
+		darkStart:  dark,
+		lightStart: light,
+		enabled:    enabled,
+		triggerCh:  make(chan struct{}, 1),
+	}
 }
 
 func (s *Scheduler) UpdateConfig(darkStart, lightStart TimeOfDay, enabled bool) {
@@ -42,8 +51,8 @@ func (s *Scheduler) UpdateConfig(darkStart, lightStart TimeOfDay, enabled bool) 
 
 func (s *Scheduler) ShouldBeDark(now time.Time) bool {
 	s.mu.Lock()
-	start := s.darkStart.toMinutes()
-	end := s.lightStart.toMinutes()
+	start := toMinutes(s.darkStart)
+	end := toMinutes(s.lightStart)
 	s.mu.Unlock()
 
 	current := now.Hour()*60 + now.Minute()
@@ -83,6 +92,7 @@ func (s *Scheduler) checkAndApply() {
 	s.mu.Unlock()
 
 	if !enabled {
+		slog.Debug("not enabled, returned!")
 		return
 	}
 

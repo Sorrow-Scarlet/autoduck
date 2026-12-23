@@ -5,11 +5,13 @@ import (
 	"autoduck/internal/gui"
 	"autoduck/internal/persistence"
 	"autoduck/internal/themechanger"
+	"context"
 	"fmt"
 	"io"
 	"log/slog"
 	"os"
 	"path/filepath"
+	"sync"
 	"time"
 )
 
@@ -17,10 +19,21 @@ func Run() {
 	log := initLogger()
 	defer log.Close()
 	cfg := persistence.Init()
+	sch := themechanger.NewScheduler(cfg.Sunset, cfg.Sunrise, true)
+	ctx, cancel := context.WithCancel(context.Background())
+
 	themechanger.Init(cfg)
 	gui.Init()
 	defer gui.Dispose()
 	gui.Draw()
+
+	var wg sync.WaitGroup
+	go func() {
+		defer wg.Done()
+		sch.Start(ctx)
+	}()
+	cancel()
+	wg.Wait()
 }
 
 func initLogger() *os.File {
