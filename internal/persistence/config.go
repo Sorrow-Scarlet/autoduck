@@ -19,26 +19,27 @@ type Config struct {
 	Boot     bool             `json:"boot"`
 }
 
-func Init(name string) Config {
-	path, err := DefaultConfigPath(name)
+func Init() Config {
+	path, err := DefaultConfigPath()
 	if err != nil {
 		slog.Error("searching default config path", "err", err)
-		os.Exit(114)
 	}
 	cfg, err := LoadConfig(path)
 	if err != nil {
 		slog.Error("loading config", "err", err)
-		os.Exit(114)
 	}
 	return cfg
 }
 
-func DefaultConfigPath(appName string) (string, error) {
-	baseDir, err := os.UserConfigDir()
+func DefaultConfigPath() (string, error) {
+	programPath, err := os.Executable()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(baseDir, appName, "config.json"), nil
+	baseDir := filepath.Dir(programPath)
+	dir := filepath.Join(baseDir, "data", "config.json")
+	slog.Debug("getting base dir", "programPath", programPath, "baseDir", baseDir, "dir", dir)
+	return dir, nil
 }
 func DefaultConfig() Config {
 	return Config{

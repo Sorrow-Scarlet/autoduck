@@ -34,7 +34,13 @@ type TimeInputState struct {
 
 var sunriseState, sunsetState TimeInputState
 
-func init() {}
+func SyncValue() {
+	sunriseState.hourText = strconv.Itoa(themechanger.GetSunriseHour())
+	sunriseState.minText = strconv.Itoa(themechanger.GetSunriseMinute())
+
+	sunsetState.hourText = strconv.Itoa(themechanger.GetSunsetHour())
+	sunsetState.minText = strconv.Itoa(themechanger.GetSunsetMinute())
+}
 
 func DrawPageTimeContent(container components.Box) {
 	theme := getCurrentTheme()

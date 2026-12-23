@@ -25,6 +25,7 @@ func Init() {
 	}
 	font = rl.LoadFontEx(fontPath, 32, nil)
 	rl.SetTextureFilter(font.Texture, rl.FilterBilinear)
+	SyncValue()
 }
 
 func Draw() {
