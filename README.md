@@ -25,7 +25,6 @@ autoduck is a recreational alternative to AutoDarkMode on windows.
 
 ## Known Problems
 
-- Program exit not 0 when normally closed, under purego(aka.`cgo = 0`)
 - Raygui shape not quite compatible with custom layout box.(But it's working!)
 
 ## Compile

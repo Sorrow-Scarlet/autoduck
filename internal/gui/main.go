@@ -41,6 +41,6 @@ func Draw() {
 }
 
 func Dispose() {
-	rl.CloseWindow()
 	rl.UnloadFont(font)
+	rl.CloseWindow()
 }
