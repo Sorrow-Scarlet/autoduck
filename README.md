@@ -46,4 +46,8 @@ go build -ldflags="-s -w -H=windowsgui" -o ./bin/autoduck.exe build.go
 
 - Using ssh key for commit signature since 26.12.23, it is fun.
 
+## License
+
+SPDX-License-Identifier: LicenseRef-GPL3-OpenClaude-1.0
+
 ## Credits
