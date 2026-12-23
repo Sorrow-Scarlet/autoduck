@@ -41,3 +41,9 @@ Publish:
 ```bash
 go build -ldflags="-s -w -H=windowsgui" -o ./bin/autoduck.exe build.go
 ```
+
+## Additions
+
+- Using ssh key for commit signature since 26.12.23, it is fun.
+
+## Credits
