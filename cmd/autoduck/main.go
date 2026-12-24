@@ -46,19 +46,18 @@ func Run() {
 }
 
 func initLogger() *os.File {
+	// get config.json path
 	path, err := persistence.DefaultConfigPath()
 	if err != nil {
 		slog.Error("getting program path", "err", err)
 		os.Exit(114)
 	}
+	// overwrite it with data folder path
 	path = filepath.Dir(path)
-	_, err = os.Stat(path)
-	if err != nil {
-		slog.Warn("checking logs dir", "err", err)
-		err = os.MkdirAll(filepath.Join(path, "logs"), 0755)
-		if err != nil {
-			slog.Error("creating log dir", "err", err)
-		}
+	// ./data/logs
+	logDir := filepath.Join(path, "logs")
+	if err := os.MkdirAll(logDir, 0755); err != nil {
+		slog.Warn("creating logs dir", "err", err)
 	}
 
 	timeStr := time.Now().Format("2006-01-02_15-04-05")
