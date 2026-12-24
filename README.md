@@ -19,7 +19,7 @@ autoduck is a recreational alternative to AutoDarkMode on windows.
 
 ## Feature
 
-- [ ] Change DarkMode
+- [x] Change DarkMode
 - [ ] System Tray
 - [ ] Scoop Manifest
 
