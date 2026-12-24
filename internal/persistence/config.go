@@ -23,6 +23,7 @@ func Init() Config {
 	path, err := DefaultConfigPath()
 	if err != nil {
 		slog.Error("searching default config path", "err", err)
+		path = "config.json"
 	}
 	cfg, err := LoadConfig(path)
 	if err != nil {
@@ -61,17 +62,11 @@ func ValidateConfig(cfg Config) error {
 	if cfg.Version < 1 {
 		return fmt.Errorf("invalid config version: %d", cfg.Version)
 	}
-	if cfg.Sunrise.Hour < 0 || cfg.Sunrise.Hour > 23 {
-		return fmt.Errorf("invalid sunrise hour: %d", cfg.Sunrise.Hour)
+	if !cfg.Sunrise.Validate() {
+		return fmt.Errorf("invalid sunrise time %v", cfg.Sunrise)
 	}
-	if cfg.Sunrise.Minute < 0 || cfg.Sunrise.Minute > 59 {
-		return fmt.Errorf("invalid sunrise minute: %d", cfg.Sunrise.Minute)
-	}
-	if cfg.Sunset.Hour < 0 || cfg.Sunset.Hour > 23 {
-		return fmt.Errorf("invalid sunset hour: %d", cfg.Sunset.Hour)
-	}
-	if cfg.Sunset.Minute < 0 || cfg.Sunset.Minute > 59 {
-		return fmt.Errorf("invalid sunset minute: %d", cfg.Sunset.Minute)
+	if !cfg.Sunset.Validate() {
+		return fmt.Errorf("invalid sunset time %v", cfg.Sunset)
 	}
 	switch cfg.Boot {
 	case true, false:

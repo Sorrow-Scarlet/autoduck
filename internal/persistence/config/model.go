@@ -13,9 +13,16 @@ const (
 	BasedOnSystem
 )
 
+func ValidHour(h int) bool   { return h >= 0 && h <= 23 }
+func ValidMinute(m int) bool { return m >= 0 && m <= 59 }
+
 type TimeOfDay struct {
 	Hour   int `json:"hour"`
 	Minute int `json:"minute"`
+}
+
+func (t TimeOfDay) Validate() (isValid bool) {
+	return ValidHour(t.Hour) && ValidMinute(t.Minute)
 }
 
 func (a AutoMode) MarshalJSON() ([]byte, error) {

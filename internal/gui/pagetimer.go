@@ -35,11 +35,13 @@ type TimeInputState struct {
 var sunriseState, sunsetState TimeInputState
 
 func SyncValue() {
-	sunriseState.hourText = strconv.Itoa(themechanger.GetSunriseHour())
-	sunriseState.minText = strconv.Itoa(themechanger.GetSunriseMinute())
+	sr := themechanger.GetSunrise()
+	ss := themechanger.GetSunset()
+	sunriseState.hourText = strconv.Itoa(sr.Hour)
+	sunriseState.minText = strconv.Itoa(sr.Minute)
 
-	sunsetState.hourText = strconv.Itoa(themechanger.GetSunsetHour())
-	sunsetState.minText = strconv.Itoa(themechanger.GetSunsetMinute())
+	sunsetState.hourText = strconv.Itoa(ss.Hour)
+	sunsetState.minText = strconv.Itoa(ss.Minute)
 }
 
 func DrawPageTimeContent(container components.Box) {
@@ -67,28 +69,18 @@ func drawTimer(container components.Box, theme *Theme) {
 
 	// 1. Sunrise 时间输入框
 	sunriseRow := inner.Top(34, 10)
-	if h, m, ok := drawTimeInput(sunriseRow, "Sunrise Time:", &sunriseState, theme); ok {
-		if h != themechanger.GetSunriseHour() {
-			themechanger.SetSunriseHour(h)
-		}
-		if m != themechanger.GetSunriseMinute() {
-			themechanger.SetSunriseMinute(m)
-		}
+	if t, ok := drawTimeInput(sunriseRow, "Sunrise Time:", &sunriseState, theme); ok {
+		themechanger.SetSunrise(t)
 	}
 
 	// 2. Sunset 时间输入框
 	sunsetRow := inner.Top(34, 10)
-	if h, m, ok := drawTimeInput(sunsetRow, "Sunset Time:", &sunsetState, theme); ok {
-		if h != themechanger.GetSunsetHour() {
-			themechanger.SetSunsetHour(h)
-		}
-		if m != themechanger.GetSunsetMinute() {
-			themechanger.SetSunsetMinute(m)
-		}
+	if t, ok := drawTimeInput(sunsetRow, "Sunset Time:", &sunsetState, theme); ok {
+		themechanger.SetSunset(t)
 	}
 
 }
-func drawTimeInput(row components.Box, labelText string, state *TimeInputState, theme *Theme) (int, int, bool) {
+func drawTimeInput(row components.Box, labelText string, state *TimeInputState, theme *Theme) (config.TimeOfDay, bool) {
 	label := row.Left(105, 8)
 	rl.DrawTextEx(font, labelText, rl.NewVector2(label.X, label.Y), 16, 0, theme.Foreground)
 
@@ -111,22 +103,20 @@ func drawTimeInput(row components.Box, labelText string, state *TimeInputState, 
 	}
 	state.hourText = keepDigits(state.hourText, 2)
 	state.minText = keepDigits(state.minText, 2)
+	t, hourOK, minOK := parseTime(state.hourText, state.minText)
 
-	h, m, hourValid, minValid := validateTime(state.hourText, state.minText)
-	if !hourValid {
+	if !hourOK {
 		rl.DrawRectangleLinesEx(hourBox.Rectangle, 2, rl.Red)
 	}
-	if !minValid {
+	if !minOK {
 		rl.DrawRectangleLinesEx(minBox.Rectangle, 2, rl.Red)
 	}
-
-	if hourValid && minValid {
-		hint := fmt.Sprintf("Valid (%02d:%02d), saved!", h, m)
-		rl.DrawTextEx(font, hint, rl.NewVector2(row.X, row.Y), 16, 0, theme.Foreground)
-		return h, m, true
+	if !hourOK || !minOK {
+		return config.TimeOfDay{}, false
 	}
-
-	return 0, 0, false
+	hint := fmt.Sprintf("Valid (%02d:%02d), saved!", t.Hour, t.Minute)
+	rl.DrawTextEx(font, hint, rl.NewVector2(row.X, row.Y), 16, 0, theme.Foreground)
+	return t, true
 }
 
 func drawModeSwitch(container components.Box, theme *Theme) {
@@ -174,16 +164,10 @@ func keepDigits(s string, maxLen int) string {
 	return b.String()
 }
 
-func validateTime(hourText, minText string) (h, m int, hourValid, minValid bool) {
-	var errH, errM error
-	h, errH = strconv.Atoi(hourText)
-	m, errM = strconv.Atoi(minText)
+func parseTime(hourText, minText string) (t config.TimeOfDay, hourOK, minOK bool) {
+	h, errH := strconv.Atoi(hourText)
+	m, errM := strconv.Atoi(minText)
 
-	hourValid = errH == nil && h >= 0 && h <= 24
-	minValid = errM == nil && m >= 0 && m <= 59
-	if h == 24 && m > 0 {
-		minValid = false
-	}
-
-	return h, m, hourValid, minValid
+	t = config.TimeOfDay{Hour: h, Minute: m}
+	return t, errH == nil && config.ValidHour(h), errM == nil && config.ValidMinute(m)
 }
