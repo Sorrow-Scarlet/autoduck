@@ -87,7 +87,11 @@ func (s *Scheduler) Start(ctx context.Context) {
 		case <-ticker.C:
 			slog.Debug("ticker arrived, triggering checks now")
 			s.checkAndApply()
-		case <-s.triggerCh:
+		case _, ok := <-s.triggerCh:
+			if !ok {
+				s.triggerCh = nil
+				continue
+			}
 			slog.Info("signal received, triggering checks now")
 			s.checkAndApply()
 		}
