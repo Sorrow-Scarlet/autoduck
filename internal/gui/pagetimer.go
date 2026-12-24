@@ -16,9 +16,10 @@ var options = []struct {
 	mode  config.AutoMode
 	label string
 }{
+	// TODO: impl other mode in far far far far future...
 	{config.BasedOnTime, "Target Time"},
-	{config.BasedOnSystem, "Follow System"},
-	{config.BasedOnPosition, "By Location"},
+	// {config.BasedOnSystem, "Follow System"},
+	// {config.BasedOnPosition, "By Location"},
 }
 var currentMode = themechanger.GetAutoMode()
 
