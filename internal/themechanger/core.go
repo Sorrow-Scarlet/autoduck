@@ -9,6 +9,24 @@ import (
 var cfgt = persistence.Config{}
 var configFilePath = ""
 
+// #region 回调，更新并通知调度器立即检查...byd我就说怎么不起作用
+
+var onChange func(persistence.Config)
+
+// 给main用的注册方法
+func SetOnChange(fn func(persistence.Config)) {
+	onChange = fn
+}
+func save() {
+	persistence.Save(configFilePath, cfgt)
+	if onChange == nil {
+		return
+	}
+	onChange(cfgt)
+}
+
+// #endregion
+
 func Init(cfg persistence.Config) {
 	cfgt = cfg
 	path, err := persistence.DefaultConfigPath()
@@ -24,27 +42,27 @@ func GetAutoMode() config.AutoMode { return cfgt.AutoMode }
 
 func SetAutoMode(mode config.AutoMode) {
 	cfgt.AutoMode = mode
-	persistence.Save(configFilePath, cfgt)
+	save()
 }
 
-func GetSunriseHour() int { return cfgt.Sunrise.Hour }
-func SetSunriseHour(h int) {
-	cfgt.Sunrise.Hour = h
-	persistence.Save(configFilePath, cfgt)
+func GetSunrise() config.TimeOfDay {
+	return cfgt.Sunrise
 }
-func GetSunriseMinute() int { return cfgt.Sunrise.Minute }
-func SetSunriseMinute(m int) {
-	cfgt.Sunrise.Minute = m
-	persistence.Save(configFilePath, cfgt)
+func GetSunset() config.TimeOfDay {
+	return cfgt.Sunset
 }
 
-func GetSunsetHour() int { return cfgt.Sunset.Hour }
-func SetSunsetHour(h int) {
-	cfgt.Sunset.Hour = h
-	persistence.Save(configFilePath, cfgt)
+func SetSunrise(t config.TimeOfDay) {
+	if cfgt.Sunrise == t {
+		return
+	}
+	cfgt.Sunrise = t
+	save()
 }
-func GetSunsetMinute() int { return cfgt.Sunset.Minute }
-func SetSunsetMinute(m int) {
-	cfgt.Sunset.Minute = m
-	persistence.Save(configFilePath, cfgt)
+func SetSunset(t config.TimeOfDay) {
+	if cfgt.Sunset == t {
+		return
+	}
+	cfgt.Sunset = t
+	save()
 }

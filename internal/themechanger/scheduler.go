@@ -37,6 +37,7 @@ func NewScheduler(dark, light TimeOfDay, enabled bool) *Scheduler {
 }
 
 func (s *Scheduler) UpdateConfig(darkStart, lightStart TimeOfDay, enabled bool) {
+	slog.Debug("triggering config update")
 	s.mu.Lock()
 	s.darkStart = darkStart
 	s.lightStart = lightStart
@@ -46,7 +47,9 @@ func (s *Scheduler) UpdateConfig(darkStart, lightStart TimeOfDay, enabled bool) 
 
 	select {
 	case s.triggerCh <- struct{}{}:
+		slog.Debug("sending signal to checks")
 	default:
+		slog.Debug("nothing happened in UpdateConfig")
 	}
 }
 

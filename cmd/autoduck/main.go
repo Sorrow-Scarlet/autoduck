@@ -22,6 +22,10 @@ func Run() {
 	// 初始化配置文件并传入scheduler
 	cfg := persistence.Init()
 	sch := themechanger.NewScheduler(cfg.Sunset, cfg.Sunrise, true)
+	// 向sch添加回调,回调类型是签名，不能直接调用!因此使用labmda
+	themechanger.SetOnChange(func(next persistence.Config) {
+		sch.UpdateConfig(next.Sunset, next.Sunrise, true)
+	})
 	// 创建独立生命周期
 	ctx, cancel := context.WithCancel(context.Background())
 
