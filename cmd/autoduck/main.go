@@ -16,24 +16,33 @@ import (
 )
 
 func Run() {
+	// log最先初始化，最后关闭
 	log := initLogger()
 	defer log.Close()
+	// 初始化配置文件并传入scheduler
 	cfg := persistence.Init()
 	sch := themechanger.NewScheduler(cfg.Sunset, cfg.Sunrise, true)
+	// 创建独立生命周期
 	ctx, cancel := context.WithCancel(context.Background())
 
 	themechanger.Init(cfg)
-	gui.Init()
-	defer gui.Dispose()
-	gui.Draw()
 
 	var wg sync.WaitGroup
-	go func() {
-		defer wg.Done()
+
+	// go func() {
+	// 	defer wg.Done()
+	// 	sch.Start(ctx)
+	// }()
+	wg.Go(func() {
 		sch.Start(ctx)
-	}()
-	cancel()
-	wg.Wait()
+	})
+	defer wg.Wait()
+	defer cancel()
+	gui.Init()
+	defer gui.Dispose()
+
+	gui.Draw()
+
 }
 
 func initLogger() *os.File {
@@ -65,7 +74,7 @@ func initLogger() *os.File {
 		Level:     slog.LevelInfo,
 		AddSource: true,
 	}
-	logger := slog.New(slog.NewJSONHandler(multiWriter, opts))
+	logger := slog.New(slog.NewTextHandler(multiWriter, opts))
 	slog.SetDefault(logger)
 	return file
 }

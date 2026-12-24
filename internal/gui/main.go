@@ -8,7 +8,7 @@ import (
 )
 
 var IsGuiAlive = false
-var font rl.Font = rl.GetFontDefault()
+var font rl.Font
 
 func Init() {
 	// TODO: resize effect is not ideal, comment for future optimization (probably never)
@@ -21,9 +21,12 @@ func Init() {
 	fontPath, err := platform.FindSystemFont("arial.ttf")
 	if err != nil {
 		slog.Error("loading arial font", "err", err)
+		font = rl.GetFontDefault()
 		return
+	} else {
+		font = rl.LoadFontEx(fontPath, 32, nil)
 	}
-	font = rl.LoadFontEx(fontPath, 32, nil)
+
 	rl.SetTextureFilter(font.Texture, rl.FilterBilinear)
 	SyncValue()
 }

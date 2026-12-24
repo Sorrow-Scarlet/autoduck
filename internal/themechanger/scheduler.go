@@ -5,6 +5,7 @@ import (
 	"autoduck/internal/platform"
 	"context"
 	"log/slog"
+	"os"
 	"sync"
 	"time"
 )
@@ -69,6 +70,10 @@ func (s *Scheduler) ShouldBeDark(now time.Time) bool {
 }
 
 func (s *Scheduler) Start(ctx context.Context) {
+	if ctx.Err() != nil {
+		slog.Error("begin core program of scheduler", "err", ctx.Err(), "comment", "why would you see this error??? ")
+		os.Exit(114)
+	}
 	s.checkAndApply()
 
 	ticker := time.NewTicker(15 * time.Second)
@@ -77,10 +82,13 @@ func (s *Scheduler) Start(ctx context.Context) {
 	for {
 		select {
 		case <-ctx.Done():
+			slog.Info("ctx ended and exit now")
 			return
 		case <-ticker.C:
+			slog.Debug("ticker arrived, triggering checks now")
 			s.checkAndApply()
 		case <-s.triggerCh:
+			slog.Info("signal received, triggering checks now")
 			s.checkAndApply()
 		}
 	}
@@ -88,6 +96,7 @@ func (s *Scheduler) Start(ctx context.Context) {
 
 func (s *Scheduler) checkAndApply() {
 	s.mu.Lock()
+	slog.Debug("checking values", "s.enabled", s.enabled)
 	enabled := s.enabled
 	s.mu.Unlock()
 
@@ -100,6 +109,7 @@ func (s *Scheduler) checkAndApply() {
 
 	s.mu.Lock()
 	alreadyApplied := s.hasApplied && (s.lastDarkMode == wantDark)
+	slog.Debug("checking value", "alreadyApplied", alreadyApplied)
 	if !alreadyApplied {
 		s.lastDarkMode = wantDark
 		s.hasApplied = true
@@ -107,6 +117,7 @@ func (s *Scheduler) checkAndApply() {
 	s.mu.Unlock()
 
 	if !alreadyApplied {
+		slog.Debug("applying darkmode", "wantDark", wantDark)
 		err := platform.SetThemeState(wantDark)
 		if err != nil {
 			slog.Error("setting theme", "errr", err)
