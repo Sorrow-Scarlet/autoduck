@@ -17,6 +17,8 @@ func Init() {
 	rl.InitWindow(720, 480, "Autoduck")
 	rl.SetWindowMinSize(680, 450)
 	rl.SetTargetFPS(60)
+	// disalbe esc for exit program... that's why finish edit with esc will close program...
+	rl.SetExitKey(0)
 	SyncValue()
 
 	fontPath, err := platform.FindSystemFont("arial.ttf")
