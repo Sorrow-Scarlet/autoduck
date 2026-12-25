@@ -5,7 +5,6 @@ import (
 	"autoduck/internal/platform"
 	"context"
 	"log/slog"
-	"os"
 	"sync"
 	"time"
 )
@@ -75,7 +74,7 @@ func (s *Scheduler) ShouldBeDark(now time.Time) bool {
 func (s *Scheduler) Start(ctx context.Context) {
 	if ctx.Err() != nil {
 		slog.Error("begin core program of scheduler", "err", ctx.Err(), "comment", "why would you see this error??? ")
-		os.Exit(114)
+		return
 	}
 	s.checkAndApply()
 
