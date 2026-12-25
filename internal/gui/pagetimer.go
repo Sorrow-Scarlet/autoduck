@@ -21,7 +21,7 @@ var options = []struct {
 	// {config.BasedOnSystem, "Follow System"},
 	// {config.BasedOnPosition, "By Location"},
 }
-var currentMode = themechanger.GetAutoMode()
+var currentMode config.AutoMode
 
 // without this state, it is ungraceful and inconvenient
 // to manipulate time input box display
@@ -36,6 +36,7 @@ type TimeInputState struct {
 var sunriseState, sunsetState TimeInputState
 
 func SyncValue() {
+	currentMode = themechanger.GetAutoMode()
 	sr := themechanger.GetSunrise()
 	ss := themechanger.GetSunset()
 	sunriseState.hourText = strconv.Itoa(sr.Hour)
