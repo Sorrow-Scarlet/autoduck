@@ -72,7 +72,7 @@ func initLogger() *os.File {
 		slog.Error("opening log file", "err", err, "logFilePath", logFilePath)
 		os.Exit(114)
 	}
-	multiWriter := io.MultiWriter(os.Stderr, file)
+	multiWriter := io.MultiWriter(file, os.Stderr)
 	opts := &slog.HandlerOptions{
 		Level:     slog.LevelInfo,
 		AddSource: true,
