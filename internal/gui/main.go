@@ -17,6 +17,7 @@ func Init() {
 	rl.InitWindow(720, 480, "Autoduck")
 	rl.SetWindowMinSize(680, 450)
 	rl.SetTargetFPS(60)
+	SyncValue()
 
 	fontPath, err := platform.FindSystemFont("arial.ttf")
 	if err != nil {
@@ -28,7 +29,6 @@ func Init() {
 	}
 
 	rl.SetTextureFilter(font.Texture, rl.FilterBilinear)
-	SyncValue()
 }
 
 func Draw() {
