@@ -139,7 +139,7 @@ func drawModeSwitch(container components.Box, theme *Theme) {
 }
 
 func drawRow(row components.Box, label string, selected bool, theme *Theme) bool {
-	clicked := rl.CheckCollisionPointRec(rl.GetMousePosition(), row.Rectangle) && rl.IsMouseButtonPressed(rl.MouseButtonLeft)
+	clicked := components.IsClicked(row.Rectangle)
 
 	circleArea := row.Left(22, 8)
 	cx := int32(circleArea.X + 10)
