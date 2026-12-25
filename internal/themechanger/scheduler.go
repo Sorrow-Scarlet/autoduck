@@ -76,12 +76,23 @@ func (s *Scheduler) Start(ctx context.Context) {
 		slog.Error("begin core program of scheduler", "err", ctx.Err(), "comment", "why would you see this error??? ")
 		return
 	}
+
+	// reset program state
+	s.mu.Lock()
+	s.hasApplied = false
+	s.mu.Unlock()
+
+	// first get dark state and do one check immediately
 	refreshDarkModeState()
 	s.checkAndApply()
 
+	// init a counting time. ticked killed after S.Start end...
+	// since S.Start() triggered in seperated goroutine(wg.Go())
+	// it is fine and ideal to cleanup at here
 	ticker := time.NewTicker(15 * time.Second)
 	defer ticker.Stop()
 
+	// main loop for receiving signals
 	for {
 		select {
 		case <-ctx.Done():
