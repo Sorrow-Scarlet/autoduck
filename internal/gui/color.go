@@ -25,8 +25,9 @@ func init() {
 		slog.Error("gui: getting accent color", "err", err)
 		return
 	}
-	DarkTheme.Accent = translateColor(r, g, b)
-
+	c := translateColor(r, g, b)
+	DarkTheme.Accent = c
+	LightTheme.Accent = c
 }
 func translateColor(r, g, b uint8) rl.Color {
 	return rl.NewColor(r, g, b, 255)
