@@ -90,7 +90,10 @@ func broadcastThemeChange() error {
 		if callErr != nil && !errors.Is(callErr, windows.ERROR_SUCCESS) {
 			return callErr
 		}
-		return errors.New("SendMessageTimeoutW failed or timed out")
+		if callErr == windows.ERROR_TIMEOUT {
+			return nil
+		}
+		return errors.New("SendMessageTimeoutW failed")
 	}
 	return nil
 }
