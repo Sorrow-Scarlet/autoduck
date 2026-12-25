@@ -51,18 +51,18 @@ func setThemeState(wantDark bool) error {
 		registry.SET_VALUE,
 	)
 	if err != nil {
-		return fmt.Errorf("open personalize registry key: %s", err)
+		return fmt.Errorf("open personalize registry key: %w", err)
 	}
 	defer key.Close()
 
 	if err := key.SetDWordValue("AppsUseLightTheme", value); err != nil {
-		return fmt.Errorf("set AppsUseLightTheme: %s", err)
+		return fmt.Errorf("set AppsUseLightTheme: %w", err)
 	}
 	if err := key.SetDWordValue("SystemUsesLightTheme", value); err != nil {
-		return fmt.Errorf("set SystemUsesLightTheme: %s", err)
+		return fmt.Errorf("set SystemUsesLightTheme: %w", err)
 	}
 	if err := broadcastThemeChange(); err != nil {
-		return fmt.Errorf("broadcast theme change: %s", err)
+		return fmt.Errorf("broadcast theme change: %w", err)
 	}
 	return nil
 }

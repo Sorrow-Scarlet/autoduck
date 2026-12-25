@@ -68,11 +68,6 @@ func ValidateConfig(cfg Config) error {
 	if !cfg.Sunset.Validate() {
 		return fmt.Errorf("invalid sunset time %v", cfg.Sunset)
 	}
-	switch cfg.Boot {
-	case true, false:
-	default:
-		return fmt.Errorf("invalid boot mode: %v", cfg.Boot)
-	}
 	switch cfg.AutoMode {
 	case config.BasedOnTime, config.BasedOnPosition, config.BasedOnSystem:
 	default:
