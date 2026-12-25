@@ -2,6 +2,7 @@ package gui
 
 import (
 	"autoduck/internal/platform"
+	"autoduck/internal/themechanger"
 	"log/slog"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -9,14 +10,13 @@ import (
 
 var isDarkMode = false
 
-// will modify isDarkMode, pure effect
+// read and update cache
 func MonitorDarkModeState() {
-	result, err := platform.GetThemeState()
-	if err != nil {
-		slog.Error("gui: getting theme state", "err", err)
+	a := themechanger.IsDarkMode()
+	if isDarkMode == a {
 		return
 	}
-	isDarkMode = result
+	isDarkMode = a
 }
 
 func init() {

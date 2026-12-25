@@ -3,7 +3,9 @@ package themechanger
 import (
 	"autoduck/internal/persistence"
 	"autoduck/internal/persistence/config"
+	"autoduck/internal/platform"
 	"log/slog"
+	"sync/atomic"
 )
 
 var cfgt = persistence.Config{}
@@ -65,4 +67,19 @@ func SetSunset(t config.TimeOfDay) {
 	}
 	cfgt.Sunset = t
 	save()
+}
+
+var cachedDarkMode atomic.Bool
+
+func IsDarkMode() bool {
+	return cachedDarkMode.Load()
+}
+
+func refreshDarkModeState() {
+	result, err := platform.GetThemeState()
+	if err != nil {
+		slog.Error("themechanger: getting theme state", "err", err)
+		return
+	}
+	cachedDarkMode.Store(result)
 }

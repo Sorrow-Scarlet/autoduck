@@ -76,6 +76,7 @@ func (s *Scheduler) Start(ctx context.Context) {
 		slog.Error("begin core program of scheduler", "err", ctx.Err(), "comment", "why would you see this error??? ")
 		return
 	}
+	refreshDarkModeState()
 	s.checkAndApply()
 
 	ticker := time.NewTicker(15 * time.Second)
@@ -88,6 +89,7 @@ func (s *Scheduler) Start(ctx context.Context) {
 			return
 		case <-ticker.C:
 			slog.Debug("ticker arrived, triggering checks now")
+			refreshDarkModeState()
 			s.checkAndApply()
 		case _, ok := <-s.triggerCh:
 			if !ok {
