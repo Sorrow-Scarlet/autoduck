@@ -104,10 +104,8 @@ func (s *Scheduler) Start(ctx context.Context) {
 
 func (s *Scheduler) checkAndApply() {
 	s.mu.Lock()
-	slog.Debug("checking values", "s.enabled", s.enabled)
 	enabled := s.enabled
 	s.mu.Unlock()
-
 	if !enabled {
 		slog.Debug("not enabled, returned!")
 		return
@@ -117,19 +115,24 @@ func (s *Scheduler) checkAndApply() {
 
 	s.mu.Lock()
 	alreadyApplied := s.hasApplied && (s.lastDarkMode == wantDark)
-	slog.Debug("checking value", "alreadyApplied", alreadyApplied)
-	if !alreadyApplied {
+	s.mu.Unlock()
+
+	if alreadyApplied {
+		slog.Debug("already in darkmode, skip")
+		return
+	}
+	slog.Debug("Not in darkmode yet!")
+	err := platform.SetThemeState(wantDark)
+
+	if err != nil {
+		slog.Error("applying theme", "err", err)
+		return
+	}
+
+	s.mu.Lock()
+	if s.enabled {
 		s.lastDarkMode = wantDark
 		s.hasApplied = true
 	}
 	s.mu.Unlock()
-
-	if !alreadyApplied {
-		slog.Debug("applying darkmode", "wantDark", wantDark)
-		err := platform.SetThemeState(wantDark)
-		if err != nil {
-			slog.Error("setting theme", "errr", err)
-			return
-		}
-	}
 }
