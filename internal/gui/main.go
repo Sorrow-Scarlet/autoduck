@@ -3,6 +3,7 @@ package gui
 import (
 	"autoduck/internal/platform"
 	"log/slog"
+	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
@@ -10,10 +11,12 @@ import (
 var IsGuiAlive = false
 var font rl.Font
 
-func Init() {
-	// TODO: resize effect is not ideal, comment for future optimization (probably never)
-	// rl.SetConfigFlags(rl.FlagWindowResizable)
-	rl.SetConfigFlags(rl.FlagMsaa4xHint)
+func Init(startHidden bool) {
+	flags := uint32(rl.FlagMsaa4xHint | rl.FlagWindowAlwaysRun)
+	if startHidden {
+		flags |= rl.FlagWindowHidden
+	}
+	rl.SetConfigFlags(flags)
 	rl.InitWindow(720, 480, "Autoduck")
 	rl.SetWindowMinSize(680, 450)
 	rl.SetTargetFPS(60)
@@ -33,16 +36,68 @@ func Init() {
 	rl.SetTextureFilter(font.Texture, rl.FilterBilinear)
 }
 
-func Draw() {
+func Draw(trayEvents <-chan platform.TrayEvent, startHidden bool) {
 
-	for !rl.WindowShouldClose() {
+	hidden := startHidden
+
+	hideWindow := func() {
+		if !hidden {
+			rl.MinimizeWindow()
+			rl.SetWindowState(rl.FlagWindowHidden)
+			rl.PollInputEvents()
+			hidden = true
+		}
+	}
+	showWindow := func() {
+		if hidden {
+			rl.ClearWindowState(rl.FlagWindowHidden)
+			if rl.IsWindowMinimized() {
+				rl.RestoreWindow()
+			}
+			hidden = false
+		}
+	}
+	for {
+	drainLoop:
+		for {
+			select {
+			case e, ok := <-trayEvents:
+				if !ok {
+					trayEvents = nil
+					break drainLoop
+				}
+				switch e {
+				case platform.TE_Quit:
+					slog.Debug("quit triggered")
+					return
+				case platform.TE_ToggleGui:
+					slog.Debug("toggle gui triggered")
+					if hidden {
+						showWindow()
+					} else {
+						hideWindow()
+					}
+				}
+			default:
+				break drainLoop
+			}
+		}
+		if hidden {
+			rl.PollInputEvents()
+			time.Sleep(100 * time.Millisecond)
+			continue
+		}
+		if rl.WindowShouldClose() {
+			hideWindow()
+			continue
+		}
 		rl.BeginDrawing()
-
 		rl.ClearBackground(getCurrentTheme().Background)
 		MonitorDarkModeState()
 		DrawRoot()
 		rl.EndDrawing()
 	}
+
 }
 
 func Dispose() {

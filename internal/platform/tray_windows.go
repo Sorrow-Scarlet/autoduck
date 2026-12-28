@@ -33,6 +33,10 @@ func (t *Tray) Poll() TrayEvent {
 	}
 }
 
+func (t *Tray) Events() <-chan TrayEvent {
+	return t.events
+}
+
 func (t *Tray) Dispose() {
 	t.mu.Lock()
 	defer t.mu.Unlock()

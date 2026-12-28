@@ -2,8 +2,10 @@
 package autoduck
 
 import (
+	"autoduck/assets"
 	"autoduck/internal/gui"
 	"autoduck/internal/persistence"
+	"autoduck/internal/platform"
 	"autoduck/internal/themechanger"
 	"context"
 	"fmt"
@@ -42,10 +44,18 @@ func Run() {
 	})
 	defer wg.Wait()
 	defer cancel()
-	gui.Init()
+	var trayEvents <-chan platform.TrayEvent
+	tray, err := platform.NewTray("autoduck", assets.TrayIconPNG)
+	if err != nil {
+		slog.Error("init tray", "err", err)
+	} else {
+		trayEvents = tray.Events()
+		defer tray.Dispose()
+	}
+	startHidden := false
+	gui.Init(startHidden)
 	defer gui.Dispose()
-
-	gui.Draw()
+	gui.Draw(trayEvents, startHidden)
 
 }
 
