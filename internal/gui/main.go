@@ -45,6 +45,7 @@ func Draw(trayEvents <-chan platform.TrayEvent, startHidden bool) {
 			rl.MinimizeWindow()
 			rl.SetWindowState(rl.FlagWindowHidden)
 			rl.PollInputEvents()
+			platform.TrimProcessMemory()
 			hidden = true
 		}
 	}

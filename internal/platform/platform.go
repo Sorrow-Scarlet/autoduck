@@ -15,3 +15,7 @@ func FindSystemFont(name string) (fontPath string, err error) {
 func SetThemeState(wantDark bool) error {
 	return setThemeState(wantDark)
 }
+
+func TrimProcessMemory() {
+	trimProcessMemory()
+}
