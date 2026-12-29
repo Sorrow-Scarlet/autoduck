@@ -31,6 +31,7 @@ type TimeInputState struct {
 	minText  string
 	editHour bool
 	editMin  bool
+	dirty    bool
 }
 
 var sunriseState, sunsetState TimeInputState
@@ -39,15 +40,17 @@ func SyncValue() {
 	currentMode = themechanger.GetAutoMode()
 	sr := themechanger.GetSunrise()
 	ss := themechanger.GetSunset()
-	sunriseState.hourText = strconv.Itoa(sr.Hour)
-	sunriseState.minText = strconv.Itoa(sr.Minute)
-
-	sunsetState.hourText = strconv.Itoa(ss.Hour)
-	sunsetState.minText = strconv.Itoa(ss.Minute)
+	sunriseState = TimeInputState{
+		hourText: strconv.Itoa(sr.Hour),
+		minText:  strconv.Itoa(sr.Minute),
+	}
+	sunsetState = TimeInputState{
+		hourText: strconv.Itoa(ss.Hour),
+		minText:  strconv.Itoa(ss.Minute),
+	}
 }
 
-func DrawPageTimeContent(container components.Box) {
-	theme := getCurrentTheme()
+func DrawPageTimeContent(container components.Box, theme *Theme) {
 	rl.DrawRectangleRec(container.Rectangle, theme.Background)
 
 	page := container.Pad(16)
@@ -86,6 +89,10 @@ func drawTimeInput(row components.Box, labelText string, state *TimeInputState, 
 	label := row.Left(105, 8)
 	rl.DrawTextEx(font, labelText, rl.NewVector2(label.X, label.Y), 16, 0, theme.Foreground)
 
+	prevEditing := state.editHour || state.editMin
+	prevHourText := state.hourText
+	prevMinText := state.minText
+
 	hourBox := row.Left(56, 3)
 	if rg.TextBox(hourBox.Rectangle, &state.hourText, 3, state.editHour) != 0 {
 		state.editHour = !state.editHour
@@ -105,6 +112,12 @@ func drawTimeInput(row components.Box, labelText string, state *TimeInputState, 
 	}
 	state.hourText = keepDigits(state.hourText, 2)
 	state.minText = keepDigits(state.minText, 2)
+
+	if state.hourText != prevHourText || state.minText != prevMinText {
+		state.dirty = true
+	}
+	editing := state.editHour || state.editMin
+
 	t, hourOK, minOK := parseTime(state.hourText, state.minText)
 
 	if !hourOK {
@@ -116,9 +129,20 @@ func drawTimeInput(row components.Box, labelText string, state *TimeInputState, 
 	if !hourOK || !minOK {
 		return config.TimeOfDay{}, false
 	}
-	hint := fmt.Sprintf("Valid (%02d:%02d), saved!", t.Hour, t.Minute)
+
+	committed := false
+	if prevEditing && !editing && state.dirty {
+		state.dirty = false
+		committed = true
+	}
+	var hint string
+	if editing || state.dirty {
+		hint = fmt.Sprintf("Unsaved (%02d:%02d)", t.Hour, t.Minute)
+	} else {
+		hint = fmt.Sprintf("Valid (%02d:%02d), saved!", t.Hour, t.Minute)
+	}
 	rl.DrawTextEx(font, hint, rl.NewVector2(row.X, row.Y), 16, 0, theme.Foreground)
-	return t, true
+	return t, committed
 }
 
 func drawModeSwitch(container components.Box, theme *Theme) {
