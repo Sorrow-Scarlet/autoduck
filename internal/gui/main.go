@@ -36,7 +36,7 @@ func Init(startHidden bool) {
 	rl.SetTextureFilter(font.Texture, rl.FilterBilinear)
 }
 
-func Draw(trayEvents <-chan platform.TrayEvent, startHidden bool) {
+func Draw(trayEvents <-chan platform.TrayEvent, startHidden, trayAvailable bool) {
 
 	hidden := startHidden
 
@@ -64,7 +64,12 @@ func Draw(trayEvents <-chan platform.TrayEvent, startHidden bool) {
 			select {
 			case e, ok := <-trayEvents:
 				if !ok {
+					slog.Warn("tray event channel closed unexpectedly")
 					trayEvents = nil
+					trayAvailable = false
+					if hidden {
+						return
+					}
 					break drainLoop
 				}
 				switch e {
@@ -89,6 +94,9 @@ func Draw(trayEvents <-chan platform.TrayEvent, startHidden bool) {
 			continue
 		}
 		if rl.WindowShouldClose() {
+			if !trayAvailable {
+				return
+			}
 			hideWindow()
 			continue
 		}

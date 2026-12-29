@@ -12,11 +12,12 @@ import (
 )
 
 type Config struct {
-	Version  int              `json:"version"`
-	Sunrise  config.TimeOfDay `json:"sunrise"`
-	Sunset   config.TimeOfDay `json:"sunset"`
-	AutoMode config.AutoMode  `json:"autoMode"`
-	Boot     bool             `json:"boot"`
+	Version     int              `json:"version"`
+	Sunrise     config.TimeOfDay `json:"sunrise"`
+	Sunset      config.TimeOfDay `json:"sunset"`
+	AutoMode    config.AutoMode  `json:"autoMode"`
+	Boot        bool             `json:"boot"`
+	SilentStart bool             `json:"silent"`
 }
 
 func Init() Config {
@@ -44,7 +45,7 @@ func DefaultConfigPath() (string, error) {
 }
 func DefaultConfig() Config {
 	return Config{
-		Version: 1,
+		Version: 2,
 		Sunrise: config.TimeOfDay{
 			Hour:   6,
 			Minute: 0,
@@ -53,8 +54,9 @@ func DefaultConfig() Config {
 			Hour:   18,
 			Minute: 0,
 		},
-		AutoMode: config.BasedOnTime,
-		Boot:     true,
+		AutoMode:    config.BasedOnTime,
+		Boot:        true,
+		SilentStart: false,
 	}
 }
 

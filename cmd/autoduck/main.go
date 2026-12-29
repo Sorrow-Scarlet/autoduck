@@ -44,18 +44,23 @@ func Run() {
 	})
 	defer wg.Wait()
 	defer cancel()
+	trayAvailable := false
 	var trayEvents <-chan platform.TrayEvent
 	tray, err := platform.NewTray("autoduck", assets.TrayIconPNG)
 	if err != nil {
 		slog.Error("init tray", "err", err)
 	} else {
+		trayAvailable = true
 		trayEvents = tray.Events()
 		defer tray.Dispose()
 	}
-	startHidden := false
+	startHidden := cfg.SilentStart
+	if !trayAvailable {
+		startHidden = false
+	}
 	gui.Init(startHidden)
 	defer gui.Dispose()
-	gui.Draw(trayEvents, startHidden)
+	gui.Draw(trayEvents, startHidden, trayAvailable)
 
 }
 
