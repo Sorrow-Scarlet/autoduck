@@ -87,11 +87,11 @@ func broadcastThemeChange() error {
 	runtime.KeepAlive(param)
 
 	if ret == 0 {
-		if callErr != nil && !errors.Is(callErr, windows.ERROR_SUCCESS) {
-			return callErr
-		}
 		if callErr == windows.ERROR_TIMEOUT {
 			return nil
+		}
+		if callErr != nil && !errors.Is(callErr, windows.ERROR_SUCCESS) {
+			return callErr
 		}
 		return errors.New("SendMessageTimeoutW failed")
 	}

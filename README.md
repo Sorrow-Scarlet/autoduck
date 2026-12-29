@@ -26,6 +26,7 @@ autoduck is a recreational alternative to AutoDarkMode on windows.
 ## Known Problems
 
 - Raygui shape not quite compatible with custom layout box.(But it's working!)
+- When config is illegal, it will be overwritten without visible warning.
 
 ## Compile
 
