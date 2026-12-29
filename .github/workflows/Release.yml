@@ -60,7 +60,7 @@ jobs:
           CGO_ENABLED: "0"
           GOOS: windows
           GOARCH: amd64
-        run: go build -ldflags="-s -w -H=windowsgui" -o ./bin/autoduck.exe build.go
+        run: go build -ldflags="-s -w -H=windowsgui" -o ./bin/autoduck.exe ./cmd/autoduck
 
       - name: Generate Release Notes from Conventional Commits
         id: cliff
