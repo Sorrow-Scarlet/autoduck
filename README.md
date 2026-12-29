@@ -33,13 +33,13 @@ autoduck is a recreational alternative to AutoDarkMode on windows.
 Dev:
 
 ```bash
-go build -o ./bin/autoduck.exe build.go
+go build -o ./bin/autoduck.exe ./cmd/autoduck
 ```
 
 Publish:
 
 ```bash
-go build -ldflags="-s -w -H=windowsgui" -o ./bin/autoduck.exe build.go
+go build -ldflags="-s -w -H=windowsgui" -o ./bin/autoduck.exe ./cmd/autoduck
 ```
 
 ## Additions

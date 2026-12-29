@@ -1,5 +1,5 @@
-// Package autoduck is entry of real program
-package autoduck
+// Package main is entry of program
+package main
 
 import (
 	"autoduck/assets"
@@ -16,6 +16,10 @@ import (
 	"sync"
 	"time"
 )
+
+func main() {
+	Run()
+}
 
 func Run() {
 	// log最先初始化，最后关闭
