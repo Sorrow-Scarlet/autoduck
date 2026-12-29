@@ -14,7 +14,6 @@ type TrayEvent int
 const (
 	TE_ToggleGui TrayEvent = iota
 	TE_Quit
-	TE_None
 )
 
 type Tray struct {
@@ -22,15 +21,6 @@ type Tray struct {
 	st     *systray.SystemTray
 	events chan TrayEvent
 	ready  chan error
-}
-
-func (t *Tray) Poll() TrayEvent {
-	select {
-	case e := <-t.events:
-		return e
-	default:
-		return TE_None
-	}
 }
 
 func (t *Tray) Events() <-chan TrayEvent {

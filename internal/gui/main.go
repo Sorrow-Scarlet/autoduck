@@ -8,7 +8,6 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-var IsGuiAlive = false
 var font rl.Font
 
 func Init(startHidden bool) {
