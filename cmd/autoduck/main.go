@@ -68,11 +68,13 @@ func initLogger() *os.File {
 	// get config.json path
 	path, err := persistence.DefaultConfigPath()
 	if err != nil {
-		slog.Error("getting program path", "err", err)
-		os.Exit(114)
+		slog.Error("getting config file path at logger init", "err", err)
+		path = "."
+	} else {
+		// overwrite it with data folder path
+		path = filepath.Dir(path)
 	}
-	// overwrite it with data folder path
-	path = filepath.Dir(path)
+
 	// ./data/logs
 	logDir := filepath.Join(path, "logs")
 	if err := os.MkdirAll(logDir, 0755); err != nil {
@@ -85,7 +87,6 @@ func initLogger() *os.File {
 	file, err := os.OpenFile(logFilePath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
 	if err != nil {
 		slog.Error("opening log file", "err", err, "logFilePath", logFilePath)
-		os.Exit(114)
 	}
 	multiWriter := io.MultiWriter(file, os.Stderr)
 	opts := &slog.HandlerOptions{
