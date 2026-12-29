@@ -139,6 +139,7 @@ func (s *Scheduler) checkAndApply() {
 		slog.Error("applying theme", "err", err)
 		return
 	}
+	refreshDarkModeState()
 
 	s.mu.Lock()
 	if s.enabled {
