@@ -5,6 +5,7 @@ import (
 	"autoduck/assets"
 	"autoduck/internal/gui"
 	"autoduck/internal/persistence"
+	"autoduck/internal/persistence/config"
 	"autoduck/internal/platform"
 	"autoduck/internal/themechanger"
 	"context"
@@ -33,7 +34,7 @@ func Run() {
 		// config损坏
 		gui.SetConfigWarning("config.json is invalid, defaults loaded. Original file saved as config.json.bak — check Settings and save to fix it.")
 	}
-	sch := themechanger.NewScheduler(cfg.Sunset, cfg.Sunrise, true)
+	sch := themechanger.NewScheduler(cfg.Sunset, cfg.Sunrise, cfg.AutoMode != config.Off)
 	// 向sch添加回调,回调类型是签名，不能直接调用!因此使用labmda
 	themechanger.SetOnChange(func(next persistence.Config) {
 		sch.UpdateConfig(next.Sunset, next.Sunrise, true)

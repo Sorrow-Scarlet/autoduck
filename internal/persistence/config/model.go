@@ -11,6 +11,7 @@ const (
 	BasedOnTime AutoMode = iota
 	BasedOnPosition
 	BasedOnSystem
+	Off
 )
 
 func ValidHour(h int) bool   { return h >= 0 && h <= 23 }
@@ -33,6 +34,8 @@ func (a AutoMode) MarshalJSON() ([]byte, error) {
 		return json.Marshal("position")
 	case BasedOnSystem:
 		return json.Marshal("system")
+	case Off:
+		return json.Marshal("off")
 	default:
 		return nil, fmt.Errorf("invalid auto mode: %d", a)
 	}
@@ -53,6 +56,9 @@ func (a *AutoMode) UnmarshalJSON(data []byte) error {
 		return nil
 	case "system":
 		*a = BasedOnSystem
+		return nil
+	case "off":
+		*a = Off
 		return nil
 	default:
 		return fmt.Errorf("unknown auto mode: %s", text)

@@ -42,9 +42,16 @@ func Init() (Config, LoadStatus) {
 		return DefaultConfig(), LoadCreatedDefault
 	}
 	bak := path + ".bak"
-	if err := os.Rename(path, bak); err != nil {
-		slog.Error("backing up corrupt config, original left untouched", "path", path, "bak", bak, "err", err)
-		return DefaultConfig(), LoadCorruptBackup
+	rename := func() error { return os.Rename(path, bak) }
+	if err := rename(); err != nil {
+		if rmErr := os.Remove(bak); rmErr != nil {
+			slog.Error("backing up corrupt config, original left untouched", "path", path, "bak", bak, "err", err, "rmOldBak", rmErr)
+			return DefaultConfig(), LoadCorruptBackup
+		}
+		if err := rename(); err != nil {
+			slog.Error("backing up corrupt config, original left untouched", "path", path, "bak", bak, "err", err)
+			return DefaultConfig(), LoadCorruptBackup
+		}
 	}
 	slog.Warn("corrupt config backed up, using defaults", "path", bak, "err", err)
 	return DefaultConfig(), LoadCorruptBackup
@@ -87,7 +94,7 @@ func ValidateConfig(cfg Config) error {
 		return fmt.Errorf("invalid sunset time %v", cfg.Sunset)
 	}
 	switch cfg.AutoMode {
-	case config.BasedOnTime, config.BasedOnPosition, config.BasedOnSystem:
+	case config.BasedOnTime, config.BasedOnPosition, config.BasedOnSystem, config.Off:
 	default:
 		return fmt.Errorf("invalid auto mode: %d", cfg.AutoMode)
 	}

@@ -20,6 +20,7 @@ var options = []struct {
 	{config.BasedOnTime, "Target Time"},
 	// {config.BasedOnSystem, "Follow System"},
 	// {config.BasedOnPosition, "By Location"},
+	{config.Off, "Turn off"},
 }
 var currentMode config.AutoMode
 
@@ -158,6 +159,9 @@ func drawModeSwitch(container components.Box, theme *Theme) {
 		row := inner.Top(26, 6)
 		if drawRow(row, option.label, currentMode == option.mode, theme) {
 			currentMode = option.mode
+			if currentMode == config.Off {
+				return
+			}
 			themechanger.SetAutoMode(currentMode)
 		}
 	}
