@@ -1,0 +1,26 @@
+{
+  "version": "0.1.4",
+  "description": "Windows dark mode scheduler. Switches between light/dark theme by time, lives in tray.",
+  "homepage": "https://github.com/Sorrow-Scarlet/autoduck",
+  "license": "GPL-3.0",
+  "notes": "Config and logs are stored in <install-dir>\\data and persist across updates.",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/Sorrow-Scarlet/autoduck/releases/download/0.1.4/autoduck.exe",
+      "hash": "364772adb13747b4e158cffc6167d1be1d179c9a04626a5c7892fb9d3d0ab771"
+    }
+  },
+  "bin": "autoduck.exe",
+  "persist": "data",
+  "checkver": "github",
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/Sorrow-Scarlet/autoduck/releases/download/$version/autoduck.exe",
+        "hash": {
+          "url": "$baseurl/autoduck-$version.exe.sha256"
+        }
+      }
+    }
+  }
+}
