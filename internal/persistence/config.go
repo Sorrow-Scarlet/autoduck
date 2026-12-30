@@ -19,17 +19,35 @@ type Config struct {
 	SilentStart bool             `json:"silent"`
 }
 
-func Init() Config {
+type LoadStatus int
+
+const (
+	LoadOK LoadStatus = iota
+	LoadCreatedDefault
+	LoadCorruptBackup
+)
+
+func Init() (Config, LoadStatus) {
 	path, err := DefaultConfigPath()
 	if err != nil {
 		slog.Error("searching default config path", "err", err)
 		path = "config.json"
 	}
 	cfg, err := LoadConfig(path)
-	if err != nil {
-		slog.Error("loading config", "err", err)
+	if err == nil {
+		return cfg, LoadOK
 	}
-	return cfg
+	if errors.Is(err, os.ErrNotExist) {
+		slog.Info("config file not found, using defaults", "path", path)
+		return DefaultConfig(), LoadCreatedDefault
+	}
+	bak := path + ".bak"
+	if err := os.Rename(path, bak); err != nil {
+		slog.Error("backing up corrupt config, original left untouched", "path", path, "bak", bak, "err", err)
+		return DefaultConfig(), LoadCorruptBackup
+	}
+	slog.Warn("corrupt config backed up, using defaults", "path", bak, "err", err)
+	return DefaultConfig(), LoadCorruptBackup
 }
 
 func DefaultConfigPath() (string, error) {

@@ -26,7 +26,11 @@ func Run() {
 	log := initLogger()
 	defer log.Close()
 	// 初始化配置文件并传入scheduler
-	cfg := persistence.Init()
+	cfg, loadStatus := persistence.Init()
+	if loadStatus == persistence.LoadCorruptBackup {
+		// config损坏
+		gui.SetConfigWarning("config.json is invalid, defaults loaded. Original file saved as config.json.bak — check Settings and save to fix it.")
+	}
 	sch := themechanger.NewScheduler(cfg.Sunset, cfg.Sunrise, true)
 	// 向sch添加回调,回调类型是签名，不能直接调用!因此使用labmda
 	themechanger.SetOnChange(func(next persistence.Config) {
@@ -40,8 +44,8 @@ func Run() {
 	var wg sync.WaitGroup
 
 	// go func() {
-	// 	defer wg.Done()
-	// 	sch.Start(ctx)
+	//      defer wg.Done()
+	//      sch.Start(ctx)
 	// }()
 	wg.Go(func() {
 		sch.Start(ctx)
@@ -59,6 +63,9 @@ func Run() {
 		defer tray.Dispose()
 	}
 	startHidden := cfg.SilentStart
+	if loadStatus == persistence.LoadCorruptBackup {
+		startHidden = false
+	}
 	if !trayAvailable {
 		startHidden = false
 	}

@@ -1,6 +1,7 @@
 package gui
 
 import (
+	"autoduck/assets"
 	"autoduck/internal/platform"
 	"log/slog"
 
@@ -20,6 +21,12 @@ func Init(startHidden bool) {
 	rl.SetTargetFPS(60)
 	// disalbe esc for exit program... that's why finish edit with esc will close program...
 	rl.SetExitKey(0)
+	if img := rl.LoadImageFromMemory(".png", assets.WindowIconPNG, int32(len(assets.WindowIconPNG))); img != nil {
+		rl.SetWindowIcon(*img)
+		rl.UnloadImage(img)
+	} else {
+		slog.Error("loading window icon")
+	}
 	SyncValue()
 
 	fontPath, err := platform.FindSystemFont("arial.ttf")
