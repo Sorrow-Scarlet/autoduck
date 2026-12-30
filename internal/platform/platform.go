@@ -19,3 +19,15 @@ func SetThemeState(wantDark bool) error {
 func TrimProcessMemory() {
 	trimProcessMemory()
 }
+
+func InstallAutoStart() error {
+	return installAutoStart()
+}
+
+func UninstallAutoStart() error {
+	return uninstallAutoStart()
+}
+
+func IsAutoStartEnabled() (bool, error) {
+	return isAutoStartEnabled()
+}
