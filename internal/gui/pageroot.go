@@ -28,7 +28,7 @@ func DrawRoot() {
 	case pageTimer:
 		DrawPageTimeContent(content, theme)
 	case pageSettings:
-		DrawPageSettingContent(content)
+		DrawPageSettingContent(content, theme)
 	}
 
 }
