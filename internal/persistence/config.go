@@ -16,7 +16,6 @@ type Config struct {
 	Sunrise     config.TimeOfDay `json:"sunrise"`
 	Sunset      config.TimeOfDay `json:"sunset"`
 	AutoMode    config.AutoMode  `json:"autoMode"`
-	Boot        bool             `json:"boot"`
 	SilentStart bool             `json:"silent"`
 }
 
@@ -55,7 +54,6 @@ func DefaultConfig() Config {
 			Minute: 0,
 		},
 		AutoMode:    config.BasedOnTime,
-		Boot:        true,
 		SilentStart: false,
 	}
 }
