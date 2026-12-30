@@ -21,12 +21,11 @@ autoduck is a recreational alternative to AutoDarkMode on windows.
 
 - [x] Change DarkMode
 - [x] System Tray
-- [ ] Scoop Manifest
+- [x] Scoop Manifest
 
 ## Known Problems
 
 - Raygui shape not quite compatible with custom layout box.(But it's working!)
-- When config is illegal, it will be overwritten without visible warning.
 
 ## Compile
 
