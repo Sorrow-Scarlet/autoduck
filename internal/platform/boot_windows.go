@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"golang.org/x/sys/windows/registry"
 )
@@ -20,6 +21,10 @@ func installAutoStart() error {
 	if err != nil {
 		return err
 	}
+	if shim, ok := scoopShimPath(exe); ok {
+		exe = shim
+	}
+
 	data := fmt.Sprintf(`"%s"`, exe)
 
 	key, err := registry.OpenKey(registry.CURRENT_USER, runKeyPath, registry.QUERY_VALUE|registry.SET_VALUE)
@@ -74,4 +79,34 @@ func currentExePath() (string, error) {
 		return "", fmt.Errorf("getting abs path: %w", err)
 	}
 	return exe, nil
+}
+
+func scoopShimPath(exe string) (string, bool) {
+	roots := []string{}
+	if v := os.Getenv("SCOOP"); v != "" {
+		roots = append(roots, v)
+	}
+	if v := os.Getenv("SCOOP_GLOBAL"); v != "" {
+		roots = append(roots, v)
+	}
+	roots = append(roots, filepath.Join(os.Getenv("USERPROFILE"), "scoop"))
+	for _, root := range roots {
+		if withinDir(exe, root) {
+			return filepath.Join(root, "shims", autostartName+".exe"), true
+		}
+	}
+	return "", false
+}
+
+func withinDir(path, dir string) bool {
+	absDir, err := filepath.Abs(dir)
+	if err != nil {
+		return false
+	}
+	rel, err := filepath.Rel(absDir, path)
+	if err != nil {
+		return false
+	}
+	rel = filepath.ToSlash(rel)
+	return rel != "." && !strings.HasPrefix(rel, "../")
 }
