@@ -37,6 +37,7 @@ type TimeInputState struct {
 var sunriseState, sunsetState TimeInputState
 
 func SyncValue() {
+	themechanger.RefreshAutostartCache()
 	currentMode = themechanger.GetAutoMode()
 	sr := themechanger.GetSunrise()
 	ss := themechanger.GetSunset()

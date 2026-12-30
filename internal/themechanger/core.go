@@ -83,3 +83,28 @@ func refreshDarkModeState() {
 	}
 	cachedDarkMode.Store(result)
 }
+
+var autostartCache atomic.Bool
+
+func IsSilentStart() bool {
+	return autostartCache.Load()
+}
+
+func RefreshAutostartCache() {
+	on, err := platform.IsAutoStartEnabled()
+	if err != nil {
+		slog.Error("checking autostart state", "err", err)
+		return
+	}
+	autostartCache.Store(on)
+}
+
+func GetSilentStart() bool { return cfgt.SilentStart }
+
+func SetSilentStart(v bool) {
+	if cfgt.SilentStart == v {
+		return
+	}
+	cfgt.SilentStart = v
+	save()
+}
