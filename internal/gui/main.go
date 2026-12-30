@@ -3,7 +3,6 @@ package gui
 import (
 	"autoduck/internal/platform"
 	"log/slog"
-	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
@@ -88,8 +87,17 @@ func Draw(trayEvents <-chan platform.TrayEvent, startHidden, trayAvailable bool)
 			}
 		}
 		if hidden {
-			rl.PollInputEvents()
-			time.Sleep(100 * time.Millisecond)
+			e, ok := <-trayEvents
+			if !ok {
+				slog.Warn("tray died? why would you see this?")
+				return
+			}
+			switch e {
+			case platform.TE_Quit:
+				return
+			case platform.TE_ToggleGui:
+				showWindow()
+			}
 			continue
 		}
 		if rl.WindowShouldClose() {
