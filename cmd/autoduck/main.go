@@ -13,6 +13,8 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"sort"
+	"strings"
 	"sync"
 	"time"
 )
@@ -91,7 +93,7 @@ func initLogger() *os.File {
 	if err := os.MkdirAll(logDir, 0755); err != nil {
 		slog.Warn("creating logs dir", "err", err)
 	}
-
+	cleanupOldLogs(logDir, 5)
 	timeStr := time.Now().Format("2006-01-02_15-04-05")
 	logFilePath := filepath.Join(path, "logs", fmt.Sprintf("autoduck-%s.log", timeStr))
 
@@ -107,4 +109,25 @@ func initLogger() *os.File {
 	logger := slog.New(slog.NewTextHandler(multiWriter, opts))
 	slog.SetDefault(logger)
 	return file
+}
+
+func cleanupOldLogs(logDir string, keep int) {
+	entries, err := os.ReadDir(logDir)
+	if err != nil {
+		slog.Warn("reading logs dir for cleanup", "err", err)
+		return
+	}
+	var names []string
+	for _, e := range entries {
+		name := e.Name()
+		if !e.IsDir() && strings.HasPrefix(name, "autoduck-") && strings.HasSuffix(name, ".log") {
+			names = append(names, name)
+		}
+	}
+	sort.Strings(names)
+	for i := 0; i < len(names)-keep; i++ {
+		if err := os.Remove(filepath.Join(logDir, names[i])); err != nil {
+			slog.Warn("removing old log", "file", names[i], "err", err)
+		}
+	}
 }
