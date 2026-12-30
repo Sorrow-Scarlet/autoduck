@@ -1,0 +1,27 @@
+{
+    "RT_GROUP_ICON": {
+        "APP": {
+            "0000": [
+                "../assets/duck-256.png"
+            ]
+        }
+    },
+    "RT_VERSION": {
+        "#1": {
+            "0000": {
+                "fixed": {
+                    "file_version": "0.1.4",
+                    "product_version": "0.1.4"
+                },
+                "info": {
+                    "0409": {
+                        "ProductName": "autoduck",
+                        "FileDescription": "Windows dark mode scheduler",
+                        "LegalCopyright": "GPL-3.0",
+                        "ProductVersion": "0.1.4"
+                    }
+                }
+            }
+        }
+    }
+}
