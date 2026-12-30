@@ -55,6 +55,12 @@ jobs:
         with:
           go-version: "1.27"
 
+      - name: Regenerate Windows resources
+        run: |
+          go install github.com/tc-hib/go-winres@latest
+          go-winres make --file-version=${{ steps.meta.outputs.tag }} --product-version=${{ steps.meta.outputs.tag }}
+          mv rsrc_windows_amd64.syso cmd/autoduck/
+
       - name: Build Windows binary (purego)
         env:
           CGO_ENABLED: "0"
