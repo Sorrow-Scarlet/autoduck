@@ -37,7 +37,7 @@ func Run() {
 	sch := themechanger.NewScheduler(cfg.Sunset, cfg.Sunrise, cfg.AutoMode != config.Off)
 	// 向sch添加回调,回调类型是签名，不能直接调用!因此使用labmda
 	themechanger.SetOnChange(func(next persistence.Config) {
-		sch.UpdateConfig(next.Sunset, next.Sunrise, true)
+		sch.UpdateConfig(next.Sunset, next.Sunrise, next.AutoMode != config.Off)
 	})
 	// 创建独立生命周期
 	ctx, cancel := context.WithCancel(context.Background())

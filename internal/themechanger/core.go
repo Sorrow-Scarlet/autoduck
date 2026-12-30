@@ -21,6 +21,10 @@ func SetOnChange(fn func(persistence.Config)) {
 }
 func save() {
 	persistence.Save(configFilePath, cfgt)
+}
+
+func saveAndNotify() {
+	save()
 	if onChange == nil {
 		return
 	}
@@ -44,7 +48,7 @@ func GetAutoMode() config.AutoMode { return cfgt.AutoMode }
 
 func SetAutoMode(mode config.AutoMode) {
 	cfgt.AutoMode = mode
-	save()
+	saveAndNotify()
 }
 
 func GetSunrise() config.TimeOfDay {
@@ -59,14 +63,14 @@ func SetSunrise(t config.TimeOfDay) {
 		return
 	}
 	cfgt.Sunrise = t
-	save()
+	saveAndNotify()
 }
 func SetSunset(t config.TimeOfDay) {
 	if cfgt.Sunset == t {
 		return
 	}
 	cfgt.Sunset = t
-	save()
+	saveAndNotify()
 }
 
 var cachedDarkMode atomic.Bool
