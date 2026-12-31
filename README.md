@@ -23,6 +23,26 @@ autoduck is a recreational alternative to AutoDarkMode on windows.
 - [x] System Tray
 - [x] Scoop Manifest
 
+## Installation
+
+Release are only built by github action.
+
+### Scoop (Recommended)
+
+Run following commands
+
+- `scoop bucket add autoduck https://github.com/Sorrow-Scarlet/autoduck`
+- `scoop install autoduck`
+- `autoduck.exe`
+
+### Direct
+
+- Go to release page
+- Select newest stable
+- Download the executable
+- Place it in a whatever folder you like
+- Run it
+
 ## Known Problems
 
 - Raygui shape not quite compatible with custom layout box.(But it's working!)
