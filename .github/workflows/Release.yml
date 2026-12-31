@@ -102,7 +102,7 @@ jobs:
         run: |
           git fetch origin main
           git checkout main
-          HASH=$(cut -d' ' -f1 bin/autoduck-1.0.0.exe.sha256)
+          HASH=$(cut -d' ' -f1 bin/autoduck.exe.sha256)
           jq --arg v "$TAG" --arg h "$HASH" '
             .version = $v |
             .architecture."64bit".url = "https://github.com/Sorrow-Scarlet/autoduck/releases/download/\($v)/autoduck.exe" |
