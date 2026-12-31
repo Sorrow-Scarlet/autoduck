@@ -18,7 +18,7 @@ func Init(startHidden bool) {
 	rl.SetConfigFlags(flags)
 	rl.InitWindow(720, 480, "Autoduck")
 	rl.SetWindowMinSize(680, 450)
-	rl.SetTargetFPS(60)
+	rl.SetTargetFPS(15)
 	// disalbe esc for exit program... that's why finish edit with esc will close program...
 	rl.SetExitKey(0)
 	if img := rl.LoadImageFromMemory(".png", assets.WindowIconPNG, int32(len(assets.WindowIconPNG))); img != nil {
